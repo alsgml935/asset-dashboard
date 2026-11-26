@@ -130,7 +130,7 @@ if data_source == "1. 구글 스프레드시트 연동":
     
     sheet_url = st.sidebar.text_input(
         "구글 스프레드시트 공유 링크 입력",
-        value="https://docs.google.com/spreadsheets/d/1k_UoG_BnD_3i2oMhVf1zWFBpGI2hIZn5xJXxKYOMEBY/edit?usp=sharing",
+        value="https://docs.google.com/spreadsheets/d/10SYiw-VXgxQy0NtoYePJbzAgQHoelwd8kfp6YOyZaFA/edit?copiedFromTrash=&gid=0#gid=0",
         placeholder="https://docs.google.com/spreadsheets/d/..."
     )
     
