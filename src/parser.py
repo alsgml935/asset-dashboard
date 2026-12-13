@@ -291,7 +291,10 @@ def load_from_google_sheet(share_url):
     col_map = {}
     for col in df.columns:
         col_clean = str(col).strip()
-        if '계좌' in col_clean: col_map[col] = '계좌구분'
+        normalized_col = col_clean.replace(' ', '').lower()
+        if '통화기준' in normalized_col or normalized_col == '통화' or normalized_col == 'currency':
+            col_map[col] = '통화'
+        elif '계좌' in col_clean: col_map[col] = '계좌구분'
         elif '종목명' in col_clean or '명칭' in col_clean: col_map[col] = '종목명'
         elif '코드' in col_clean or '티커' in col_clean: col_map[col] = '종목코드'
         elif '수량' in col_clean: col_map[col] = '수량'
@@ -301,12 +304,13 @@ def load_from_google_sheet(share_url):
     df = df.rename(columns=col_map)
     
     # Fill in missing columns if any
-    for col in ['계좌구분', '종목명', '종목코드', '수량', '매입단가', '자산분류']:
+    for col in ['계좌구분', '종목명', '종목코드', '수량', '매입단가', '자산분류', '통화']:
         if col not in df.columns:
             df[col] = ""
             
     # Save raw price values as string before cleaning
     raw_prices = df['매입단가'].astype(str) if '매입단가' in df.columns else pd.Series(dtype=str)
+    raw_currencies = df['통화'].astype(str)
     
     df['수량'] = df['수량'].apply(clean_float)
     df['매입단가'] = df['매입단가'].apply(clean_float)
@@ -320,6 +324,7 @@ def load_from_google_sheet(share_url):
         buy_price = row['매입단가']
         code = str(row['종목코드']).strip()
         asset_class = str(row['자산분류']).strip()
+        raw_currency = raw_currencies.iloc[idx].strip().upper()
         
         if not name and not acc_type and qty == 0.0:
             continue
@@ -335,7 +340,11 @@ def load_from_google_sheet(share_url):
         raw_price_str = raw_prices.iloc[idx].upper() if idx < len(raw_prices) else ""
         raw_name = name.upper()
         
-        if 'USD' in raw_price_str or '$' in raw_price_str or 'USD' in raw_name or '달러' in raw_name:
+        if 'USD' in raw_currency or '$' in raw_currency:
+            currency = 'USD'
+        elif 'KRW' in raw_currency or '₩' in raw_currency or '원화' in raw_currency:
+            currency = 'KRW'
+        elif 'USD' in raw_price_str or '$' in raw_price_str or 'USD' in raw_name or '달러' in raw_name:
             currency = 'USD'
         elif 'KRW' in raw_price_str or '₩' in raw_price_str or '원화' in raw_name:
             currency = 'KRW'
