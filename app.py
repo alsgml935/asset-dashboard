@@ -253,7 +253,12 @@ chart_col1, chart_col2 = st.columns(2)
 
 # Groupings
 df_grouped_acc = live_df.groupby('계좌구분', as_index=False)['실시간평가금액'].sum()
-df_grouped_class = live_df.groupby('자산분류', as_index=False)['실시간평가금액'].sum()
+chart_df = live_df.copy()
+cash_or_deposit = chart_df['자산분류'].eq('현금/예수금')
+is_deposit = chart_df['종목명'].astype(str).str.contains('예수금', case=False, na=False)
+chart_df.loc[cash_or_deposit, '자산분류'] = '현금'
+chart_df.loc[cash_or_deposit & is_deposit, '자산분류'] = '예수금'
+df_grouped_class = chart_df.groupby('자산분류', as_index=False)['실시간평가금액'].sum()
 
 with chart_col1:
     fig_acc = px.pie(
